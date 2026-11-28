@@ -16,7 +16,7 @@ import (
 type Generator struct {
 	client      llm.Client
 	workers     int
-	maxAttempts int 
+	maxAttempts int // tries per task to get valid JSON (1 = no re-ask)
 }
 
 func New(client llm.Client, workers, maxAttempts int) *Generator {
@@ -64,7 +64,7 @@ func (g *Generator) runTask(ctx context.Context, t Task) ([]models.Question, err
 
 		raw, err := g.client.Generate(ctx, p)
 		if err != nil {
-			return nil, err 
+			return nil, err // transport problems are already retried inside the client
 		}
 		qs, err := validator.ParseQuestions(raw, t.Type, t.Count)
 		if err == nil {

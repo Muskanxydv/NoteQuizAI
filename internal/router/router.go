@@ -1,4 +1,3 @@
-// Package router wires routes and middleware together.
 package router
 
 import (
@@ -13,6 +12,7 @@ func New(h *handler.AssessmentHandler, log *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", handler.Health)
 	h.Register(mux)
+	mux.Handle("GET /", http.FileServer(http.Dir("web")))
 
 	// First listed = outermost: the request ID exists before logging and recovery run.
 	return middleware.Chain(mux,

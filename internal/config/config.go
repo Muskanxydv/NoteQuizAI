@@ -12,6 +12,7 @@ import (
 
 const defaultModels = "gemini-3.5-flash-lite,gemini-3.1-flash-lite"
 
+// Config holds all runtime settings, loaded from the environment (and .env).
 type Config struct {
 	Port            string
 	GeminiAPIKey    string
@@ -25,6 +26,7 @@ type Config struct {
 	Host            string
 }
 
+// Load reads configuration. Real environment variables win over .env values.
 func Load() (*Config, error) {
 	loadDotEnv(".env")
 
@@ -94,6 +96,8 @@ func splitList(s string) []string {
 	return out
 }
 
+// loadDotEnv is a tiny .env reader (KEY=VALUE per line) so we need no dependency.
+// A missing file is fine. Variables already set in the environment are kept.
 func loadDotEnv(path string) {
 	f, err := os.Open(path)
 	if err != nil {
